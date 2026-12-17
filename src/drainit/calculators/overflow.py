@@ -32,7 +32,8 @@ def max_return_calculator(list_of_overflows:List[float], list_of_frequencies: Li
             if ovf >= 0: 
                 handled_return_periods.append(freq)
     if len(handled_return_periods) > 0:
-        return max(handled_return_periods)
+        # Saved workflow JSON contains string labels, while fresh runs use numbers.
+        return max(handled_return_periods, key=float)
     return 0
 
 

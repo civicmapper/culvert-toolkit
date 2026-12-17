@@ -1,6 +1,6 @@
+import os
+import shutil
 import tempfile
-
-from ...settings import USE_ESRI
 
 
 def resolve_scratch_folder(scratch_folder):
@@ -9,34 +9,55 @@ def resolve_scratch_folder(scratch_folder):
         return str(scratch_folder)
     return tempfile.gettempdir()
 
+
 class ArcPyNotAvailableError(ModuleNotFoundError):
     """Raised when an ArcGIS workflow is invoked without ArcPy."""
 
 
-class _UnavailableArcPyGP:
-    def __init__(self, *args, **kwargs):
-        raise ArcPyNotAvailableError(
-            "ArcGIS geoprocessing workflows require the 'arcpy' package supplied "
-            "with a supported ArcGIS Pro Python environment. Pure-Python "
-            "drainit calculators, models, NAACC, and NOAA services do not.",
-            name="arcpy",
-        ) from _ARCPY_IMPORT_ERROR
+def whitebox_executable():
+    configured = os.environ.get("DRAINIT_WHITEBOX_EXE", "whitebox_tools")
+    executable = shutil.which(configured)
+    if not executable:
+        raise RuntimeError(
+            "WhiteboxTools executable unavailable. Set DRAINIT_WHITEBOX_EXE "
+            "to the executable path or add whitebox_tools to PATH."
+        )
+    return os.path.abspath(executable)
 
-if USE_ESRI:
+
+def GP(config):
+    """Construct the Pro-hosted analysis provider for this workflow."""
+    if config.analysis_backend not in ("esri", "whitebox"):
+        raise ValueError(f"Unknown analysis backend: {config.analysis_backend!r}")
     try:
-        # Probe the backend's defining dependency before importing the larger
-        # adapter, whose ArcGIS environment also supplies packages like pandas.
-        import arcpy  # noqa: F401
-        from ._esri import GP
+        import arcpy
     except ModuleNotFoundError as exc:
-        # Only defer a genuinely missing ArcPy dependency. A missing package in
-        # our own backend must not be disguised as "ArcPy unavailable".
         if exc.name != "arcpy":
             raise
-        _ARCPY_IMPORT_ERROR = exc
-        GP = _UnavailableArcPyGP
-else:
-    _ARCPY_IMPORT_ERROR = ModuleNotFoundError(
-        "The WhiteboxTools+GeoPandas backend is not implemented."
-    )
-    GP = _UnavailableArcPyGP
+        raise ArcPyNotAvailableError(
+            "Both geoprocessing providers require arcpy from ArcGIS Pro.", name="arcpy"
+        ) from exc
+    if config.analysis_backend == "whitebox":
+        from ._wbt.provider import GP as Provider
+    else:
+        from ._esri import GP as Provider
+    return Provider(config)
+
+
+BACKEND_LABELS = {"Spatial Analyst": "esri", "WhiteboxTools": "whitebox"}
+
+
+def check_analysis_backend(backend):
+    """Preflight the selected engine when a Pro tool is validated or executed."""
+    if backend == "whitebox":
+        whitebox_executable()
+        try:
+            from osgeo import gdal
+        except ImportError as exc:
+            raise RuntimeError("WhiteboxTools requires the GDAL Python bindings in the Pro environment.") from exc
+    elif backend == "esri":
+        import arcpy
+        if arcpy.CheckExtension("Spatial") not in ("Available", "CheckedOut", "AlreadyInitialized"):
+            raise RuntimeError("Spatial Analyst is unavailable. Select WhiteboxTools or enable the extension.")
+    else:
+        raise ValueError(f"Unknown analysis backend: {backend!r}")

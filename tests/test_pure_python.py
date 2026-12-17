@@ -44,6 +44,25 @@ def test_public_and_pure_modules_import_without_arcpy():
     assert error.value.name == "arcpy"
 
 
+def test_workflow_selects_backend_after_loading_config(monkeypatch, tmp_path):
+    from drainit import workflows
+
+    constructed = []
+    monkeypatch.setattr(workflows, "GP", lambda cfg: constructed.append(cfg.analysis_backend))
+    config = tmp_path / "workflow.json"
+    config.write_text("{}")
+    manager = workflows.WorkflowManager(config_json_filepath=config)
+    assert manager.using_esri
+    config.write_text('{"analysis_backend":"whitebox"}')
+    manager.load_config()
+    assert manager.using_wbt
+    manager.save_config(config)
+    assert json.loads(config.read_text())["analysis_backend"] == "whitebox"
+    assert workflows.WorkflowManager(config_json_filepath=config, use_esri=True).using_esri
+    assert workflows.WorkflowManager(use_esri=False).using_wbt
+    assert constructed == ["esri", "whitebox", "esri", "whitebox"]
+
+
 def test_peak_flow_dispatch_and_scalar_contract(monkeypatch):
     monkeypatch.setattr(runoff, "qpeak_via_rain_ratio_method1", lambda *args: 12.5)
     result, _ = runoff.peak_flow_calculator(2, 100, 10, 1, 75, tc_hr=1, rain_ratio_method=1)
@@ -53,6 +72,10 @@ def test_peak_flow_dispatch_and_scalar_contract(monkeypatch):
         runoff.peak_flow_calculator(2, 100, 10, 1, 75, tc_hr=1, rain_ratio_method=2)
     with pytest.raises(ValueError, match="must be 1 or 2"):
         runoff.peak_flow_calculator(2, 100, 10, 1, 75, tc_hr=1, rain_ratio_method=99)
+
+
+def test_return_period_orders_saved_frequency_labels_numerically():
+    assert overflow.max_return_calculator([3, 2, 1], ["50", "500", "1000"]) == "1000"
 
 
 def test_method2_remains_the_explicit_vector_calculator():

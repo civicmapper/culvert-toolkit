@@ -1,6 +1,7 @@
-from ....models import WorkflowConfig
+"""WhiteboxTools analysis for ArcGIS Pro."""
 
-class GP:
-
-    def __init__(self, workflow_config: WorkflowConfig):
-        self.cfg = workflow_config
+def __getattr__(name):
+    if name == "GP":
+        from .provider import GP
+        return GP
+    raise AttributeError(name)

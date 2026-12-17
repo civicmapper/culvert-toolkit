@@ -433,6 +433,7 @@ class WorkflowConfig:
     # dictionary for anything else extra we need
 
     meta: Optional[dict] = field(default_factory=dict)
+    analysis_backend: str = "esri"
 
 
 WorkflowConfigSchema = class_schema(WorkflowConfig)

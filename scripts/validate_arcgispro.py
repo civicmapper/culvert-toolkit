@@ -3,6 +3,7 @@
 from importlib.metadata import version
 from pathlib import Path
 import sys
+import argparse
 
 
 def main():
@@ -23,8 +24,12 @@ def main():
     print(f"Python: {sys.version.split()[0]}")
     print(f"culvert-toolkit: {version('culvert-toolkit')}")
     print(f"Spatial Analyst: {arcpy.CheckExtension('Spatial')}")
-    if arcpy.CheckExtension("Spatial") != "Available":
-        raise RuntimeError("Spatial Analyst extension is not available")
+    from drainit.services.gp import check_analysis_backend
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--backend", choices=("esri", "whitebox"), default="esri")
+    backend = parser.parse_args().backend
+    check_analysis_backend(backend)
+    print(f"Analysis backend: {backend}")
 
     arcpy.ImportToolbox(str(toolbox), "culvert_toolkit_validation")
     tools = sorted(arcpy.ListTools("*_culvert_toolkit_validation"))

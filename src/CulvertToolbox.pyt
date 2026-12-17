@@ -3,6 +3,8 @@
 from pathlib import Path
 import arcpy
 
+from drainit.services.gp import BACKEND_LABELS, check_analysis_backend
+
 from drainit.workflows import (
     CulvertCapacity,
     NaaccDataIngest,
@@ -44,22 +46,17 @@ class CulvertCapacityPytTool(object):
             arcpy.Parameter(category="Rainfall", displayName="Precipitation Configuration File", name="precip_src_config_filepath", datatype="DEFile", parameterType='Required', direction='Input'),
             arcpy.Parameter(category="Outputs", displayName="Result Points", name="output_points_filepath",datatype="DEFeatureClass", parameterType='Required', direction='Output'),
             arcpy.Parameter(category="Outputs", displayName="Result Delineations", name="output_sheds_filepath",datatype="DEFeatureClass", parameterType='Derived', direction='Output'),
+            arcpy.Parameter(displayName="Analysis backend", name="analysis_backend", datatype="GPString", parameterType="Optional", direction="Input"),
         ]
 
+        params[-1].filter.list = list(BACKEND_LABELS)
+        params[-1].value = "Spatial Analyst"
         params[0].filter.list = ['Point']
 
         return params
 
     def isLicensed(self):
         """Set whether tool is licensed to execute."""
-
-        try:
-            if arcpy.CheckExtension("Spatial") != "Available":
-                raise Exception
-        except Exception:
-            return False  # The tool cannot be run
-
-        return True  # The tool can be run
 
         return True
 
@@ -77,34 +74,27 @@ class CulvertCapacityPytTool(object):
         """Modify the messages created by internal validation for each tool
         parameter.  This method is called after internal validation."""
 
-        # TODO: validate the Precip Source config JSON file input
+        selector = parameters[-1]
+        try:
+            check_analysis_backend(BACKEND_LABELS[selector.valueAsText or "Spatial Analyst"])
+        except (KeyError, RuntimeError) as exc:
+            selector.setErrorMessage(str(exc))
 
         return
 
     def execute(self, parameters, messages):
         """The source code of the tool."""
 
-        kwargs = {}
-        for p in parameters:
-            arcpy.AddMessage(f"{p.name} | {p.datatype}")
-            if p.parameterType != 'Derived':
-                if p.datatype in ('Feature Layer', 'Raster Layer'):
-                    if p.value:
-                        kwargs[p.name] = p.value.dataSource
-                elif p.datatype == 'Feature Class':
-                    if p.value:
-                        kwargs[p.name] = p.value.value
-                else:
-                    if p.value:
-                        kwargs[p.name] = p.value.value
-
-            # try:
-            #     arcpy.AddMessage(f"{p.name} >>> {p.value.__class__.__name__}")
-            #     arcpy.AddMessage(f"\t{p.value.dataSource}")
-            #     kwargs[p.name] = p.value.dataSource
-            # except:
-            #     arcpy.AddMessage(f"{p.name} >>> {type(p.value)}")
-            #     arcpy.AddMessage(f"\t{p.value.value}")
+        backend = BACKEND_LABELS[parameters[-1].valueAsText or "Spatial Analyst"]
+        check_analysis_backend(backend)
+        kwargs = {"analysis_backend": backend}
+        for parameter in parameters[:-1]:
+            if parameter.parameterType == "Derived" or not parameter.valueAsText:
+                continue
+            if parameter.datatype in ("Feature Layer", "Raster Layer"):
+                kwargs[parameter.name] = arcpy.Describe(parameter.valueAsText).catalogPath
+            else:
+                kwargs[parameter.name] = parameter.valueAsText
 
         kwargs['output_sheds_filepath'] = f"{kwargs['output_points_filepath']}_sheds"
         
@@ -115,7 +105,8 @@ class CulvertCapacityPytTool(object):
         # * It then runs the delineations and derives the attributes required for peak flow.
         # * With delineations complete, it calculates overflow
         # * outputs are saved to the user-spec'd feature class
-        culvert_capacity_calc.run() 
+        culvert_capacity_calc.run()
+        parameters[7].value = kwargs["output_sheds_filepath"]
         return
 
     def postExecute(self, parameters):
@@ -166,7 +157,7 @@ class NaaccEtlPytTool(object):
         """The source code of the tool."""
 
         # turn parameters into keyword args
-        tool_kwargs = {p.name: p.value.value for p in parameters}
+        tool_kwargs = {p.name: p.valueAsText for p in parameters}
 
         # print some things
         for k, v in tool_kwargs.items():
@@ -235,7 +226,7 @@ class NaaccSnappingPytTool(object):
         """The source code of the tool."""
 
         # turn parameters into keyword args
-        tool_kwargs = {p.name: p.value.value for p in parameters}
+        tool_kwargs = {p.name: p.valueAsText for p in parameters}
 
         # print some things
         for k, v in tool_kwargs.items():
@@ -295,22 +286,22 @@ class NoaaRainfallEtlPytTool(object):
         """The source code of the tool."""
         # required parameters
         kwargs = dict(
-            aoi_geo=parameters[0].value.dataSource,
-            out_folder=parameters[2].value.value
+            aoi_geo=arcpy.Describe(parameters[0].valueAsText).catalogPath,
+            out_folder=parameters[2].valueAsText
         )
 
         #optional paramters
         if parameters[1].value:
             kwargs.update(dict(
-                target_raster=parameters[1].value.dataSource
+                target_raster=arcpy.Describe(parameters[1].valueAsText).catalogPath
             ))
         if parameters[3].value:
             kwargs.update(dict(
-                out_file_name=parameters[3].value
+                out_file_name=parameters[3].valueAsText
             ))
 
         # arcpy.AddMessage(kwargs)
-        messages.AddMessage("Retrieving NOAA rainfall rasters for the area of interest...")
+        arcpy.AddMessage("Retrieving NOAA rainfall rasters for the area of interest...")
         rdg = RainfallDataGetter(**kwargs)
         arcpy.AddMessage("Completed")
         return

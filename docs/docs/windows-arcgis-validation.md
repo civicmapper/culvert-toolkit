@@ -2,6 +2,8 @@
 
 ## Candidate runtime
 
+The Whitebox integration suite passed on ArcGIS Pro 3.7 Basic, Python 3.13.13 and WhiteboxTools 2.4.0 with Spatial Analyst unlicensed. All four published tools ran using local fixtures, including archived NOAA data. At the five archived culvert locations, the largest flow-length difference was 0.002 m and the largest mean storm-depth difference was 0.0037 cm. All four crossing classifications agreed when the Esri and Whitebox watershed measurements were evaluated with the current calculators. This comparison used saved Esri measurements.
+
 The package requires Python 3.11 or newer. Candidate ArcGIS targets must be
 tested individually because ArcGIS Pro controls the Python, ArcPy, NumPy, and
 other compiled package versions. Record each validated Pro/Python combination
@@ -25,7 +27,7 @@ Run this checklist on Windows with a licensed ArcGIS Pro installation and repres
    ```
    Alternatively run that Python script from the ArcGIS Pro Python Command Prompt.
 3. Add `CulvertToolbox.pyt` from the installed package (`...\Lib\site-packages\drainit\esri\toolboxes`) and confirm discovery of all four tools: NAACC ETL, NAACC snapping, NOAA rainfall ETL, and culvert capacity.
-4. Check out the Spatial Analyst extension and fail the validation if it is unavailable.
+4. For the Spatial Analyst run, verify the extension is available. For the Whitebox run, select WhiteboxTools and run `scripts/validate_arcgispro.py --backend whitebox` in the same environment. Exercise the Whitebox workflow with the Spatial Analyst extension unavailable.
 5. Run **NAACC ETL** against a clean CSV. Verify valid/invalid row counts, IDs, coordinates, capacity fields, and output feature class.
 6. Run **NAACC snapping**. Verify moved flags, point count, spatial reference, and that source data is unchanged.
 7. Run **NOAA rainfall ETL** into an empty folder. Verify every requested frequency exists, each raster opens, and the JSON config references only existing rasters. A partial request must fail without a success config.
@@ -48,3 +50,7 @@ passes. The Linux stabilization does not change this boundary because ArcPy
 layer-object behavior cannot be safely proven here.
 
 A release is not ArcGIS-validated until every step passes on at least one clean Windows machine. Live NOAA availability is an integration dependency; the automated Linux suite uses mocks and fixtures only.
+
+Run `python -m pytest -m arcpy tests/test_whitebox.py` for the file-based routing, preparation helpers and capacity integration fixtures. Compare valid outlet IDs, overlap, distance units, rainfall-frequency fields and crossing classifications between engines. Record differences in watershed metrics and downstream results. Exact raster agreement is optional.
+
+For a per-outlet CSV, run `python scripts/compare_analysis_backends.py baseline.json candidate.json > comparison.csv`. The bundled historical JSON and the current snapped feature class have different outlet coordinates. The `test_archived_outlet_locations` fixture produces a Whitebox `run.json` at the archived coordinates and an `archived_sheds_replayed.json` baseline using Esri watershed measurements with the current culvert data and calculators. Compare those two files to see how the watershed measurements affect current classifications. Comparing against `tests/data/config_completed_analytics.json` also includes historical calculator changes.

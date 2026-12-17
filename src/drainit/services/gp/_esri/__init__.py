@@ -41,18 +41,6 @@ from arcpy.conversion import (
     TableToTable,
     PolygonToRaster
 )
-from arcpy.sa import (
-    Watershed, 
-    FlowLength, 
-    Slope, 
-    SetNull, 
-    IsNull,
-    ZonalStatisticsAsTable, 
-    FlowDirection, 
-    Con, 
-    CellStatistics,
-    Arithmetic
-) #, ZonalGeometryAsTable
 from arcpy.da import (
     SearchCursor, 
     InsertCursor, 
@@ -66,7 +54,6 @@ from arcpy.management import (
     ProjectRaster,
     MinimumBoundingGeometry,
     Merge,
-    CalculateFields,
     CopyRaster,
     Project,
     Resample
@@ -859,7 +846,7 @@ class GP:
                 ):
                     Resample(tmp, str(o), f'{tsr.meanCellWidth} {tsr.meanCellHeight}', "BILINEAR")
 
-            if target_crs_wkid:
+            elif target_crs_wkid:
                 sr=SpatialReference(target_crs_wkid)
                 kwargs=dict(
                     in_raster=str(p), 
@@ -870,7 +857,7 @@ class GP:
                     kwargs.update(project_raster_kwargs)
                 ProjectRaster(**kwargs)
 
-            if not all([target_crs_wkid, target_raster]): #, convert_units_from, convert_units_to]):
+            else:
                 CopyRaster(str(p),str(o))
 
             r.path = str(o)
@@ -1050,6 +1037,8 @@ class GP:
         :type out_cn_raster: [type]    
         """
 
+        from arcpy.sa import CellStatistics, Con
+
         # GP Environment ----------------------------
         self.msg("Setting up GP Environment...")
         # if reference_raster is provided, we use it to set the GP environment for 
@@ -1160,6 +1149,8 @@ class GP:
             }
 
         """
+        from arcpy.sa import FlowDirection, Slope
+
         from arcpy import env
         
         # set the snap raster for subsequent operations
@@ -1189,6 +1180,8 @@ class GP:
     @staticmethod
     def _calc_rainfall_avg(rr, table_rainfall_avg, one_shed_filepath, raster_field):
 
+
+        from arcpy.sa import ZonalStatisticsAsTable
 
         # self.msg(f"...{rr['freq']} year")
         print(f"...{rr['freq']} year")
@@ -1260,6 +1253,8 @@ class GP:
         JSON-ified arcpy.FeatureSet object as a Python dictionary. That 
         FeatureSet should only contain one point feature.
         """
+        from arcpy.sa import FlowLength, IsNull, SetNull, Watershed, ZonalStatisticsAsTable
+
         fs = json.loads(point_geodata.JSON)
         # create a shed (dataclass object) from the feature
         # fprops = fs['features'][0]['attributes']
@@ -1302,60 +1297,7 @@ class GP:
                 # print(shed.filepath_raster)
                 one_shed.save(shed.filepath_raster)
 
-        ## ---------------------------------------------------------------------
-        # convert raster to polygon
-        with Timer(name="vectorizing catchment", text="{name}: {:.1f} seconds", logger=self.msg):
-        
-            self.msg("vectorizing catchment")
-            
-            #ZonalGeometryAsTable(catchment_areas,"Value","output_table") # crashes like a mfer
-            #cp = self.so("catchmentpolygons","timestamp","fgdb")
-            cp = self._so("shed_{}_polygon".format(shed.uid))
-            #RasterToPolygon copies our ids from self.raster_field into "gridcode"
-            simplify = "NO_SIMPLIFY"
-            if out_catchment_polygons_simplify:
-                simplify = "SIMPLIFY"
-                
-            RasterToPolygon(one_shed, cp, simplify)
-
-            # Dissolve the converted polygons, since some of the raster zones may have corner-corner links
-            #cpd = self.so("catchmentpolygonsdissolved","timestamp","fgdb")
-            if out_shed_polygon:
-                shed.filepath_vector = out_shed_polygon
-            else:
-                shed.filepath_vector = self._so("shed_{}_dissolved".format(shed.uid), where="fgdb")
-                # print(shed.filepath_vector)
-            
-            Dissolve(
-                in_features=cp,
-                out_feature_class=shed.filepath_vector,
-                dissolve_field="gridcode",
-                multi_part="MULTI_PART"
-            )            
-        
-        ## ---------------------------------------------------------------------
-        # ANALYSIS
-
-        ## ---------------------------------------------------------------------
-        # calculate area of catchment
-
-        with Timer(name="calculating area", text="{name}: {:.1f} seconds", logger=self.msg):
-
-            self.msg("calculating area")
-
-            # get and sum the areas for all records 
-            # (there should only be one at this point, but...)
-            areas = []
-            with SearchCursor(shed.filepath_vector,["SHAPE@"]) as c:
-                for r in c:
-                    # the "SHAPE@" field token returns a Geometry object.
-                    # we use the getArea method to get the area in the preferred 
-                    # units, regardless of coordinate system
-                    this_area = r[0].getArea(units="SQUAREKILOMETERS")
-                    areas.append(this_area)
-            
-            shed.area_sqkm = sum(areas)
-
+        self._vectorize_shed(shed, out_shed_polygon, out_catchment_polygons_simplify)
 
         ## ---------------------------------------------------------------------
         # calculate average rainfall for each storm frequency
@@ -1568,48 +1510,36 @@ class GP:
         
 
         #-----------------------------------------------------------------------
-        # add all derived properties to the vector file output
+        self._write_shed_fields(shed, save_featureset)
+        return shed
 
-        with Timer(name="saving delineation features", text="{name}: {:.1f} seconds", logger=self.msg):
-            
-            # self.msg('saving delineation features')
+    def _vectorize_shed(self, shed, out_shed_polygon, simplify):
+        from arcpy import Exists
+        polygons = self._so("shed_polygon")
+        try:
+            RasterToPolygon(shed.filepath_raster, polygons, "SIMPLIFY" if simplify else "NO_SIMPLIFY")
+            shed.filepath_vector = out_shed_polygon or self._so("shed_dissolved", where="fgdb")
+            Dissolve(polygons, shed.filepath_vector, "gridcode", multi_part="MULTI_PART")
+        finally:
+            if Exists(polygons):
+                Delete(polygons)
+        with SearchCursor(shed.filepath_vector, ["SHAPE@"]) as cursor:
+            shed.area_sqkm = sum(row[0].getArea(units="SQUAREKILOMETERS") for row in cursor)
 
-            with EnvManager(overwriteOutput=True):
-                
-                # spec the fields to add
-                fields_to_add = [
-                    ['uid', 'TEXT', shed.uid],
-                    ['group_id', 'TEXT', shed.group_id],
-                    ['area_sqkm', 'FLOAT', shed.area_sqkm],
-                    ['avg_slope_pct', 'FLOAT', shed.avg_slope_pct],
-                    ['avg_cn', 'FLOAT', shed.avg_cn],
-                    ['max_fl', 'FLOAT', shed.max_fl]
-                ]
-                # we flatten the rainfall array into table columns
-                for r in shed.avg_rainfall:
-                    fields_to_add.append([
-                        f'avg_rain_{r.freq}y_{r.dur}', 'FLOAT', r.value
-                    ])
-
-                # add the fields
-                AddFields_management(
-                    shed.filepath_vector,
-                    [[f[0], f[1]] for f in fields_to_add]
-                )
-                # add the values to the fields
-                CalculateFields(
-                    in_table=shed.filepath_vector,
-                    expression_type="PYTHON3",
-                    fields=[
-                        [f[0], '{}'.format(f[2])] for f in fields_to_add] # note the quotation syntax here
-                )
-
-        #-----------------------------------------------------------------------
-        # add the shed feature(s) to the shed model instance
+    def _write_shed_fields(self, shed, save_featureset):
+        from arcpy.da import UpdateCursor
+        fields = [
+            ("uid", "TEXT", shed.uid), ("group_id", "TEXT", shed.group_id),
+            ("area_sqkm", "FLOAT", shed.area_sqkm), ("avg_slope_pct", "FLOAT", shed.avg_slope_pct),
+            ("avg_cn", "FLOAT", shed.avg_cn), ("max_fl", "FLOAT", shed.max_fl),
+        ]
+        fields.extend((f"avg_rain_{r.freq}y_{r.dur}", "FLOAT", r.value) for r in shed.avg_rainfall)
+        AddFields_management(shed.filepath_vector, [[name, kind] for name, kind, _ in fields])
+        with UpdateCursor(shed.filepath_vector, [name for name, _, _ in fields]) as cursor:
+            for row in cursor:
+                cursor.updateRow([value for _, _, value in fields])
         if save_featureset:
             shed.shed_geom = json.loads(FeatureSet(shed.filepath_vector).JSON)
-
-        return shed
 
     @staticmethod
     def _delineation_and_analysis_in_parallel_job(
@@ -1656,6 +1586,9 @@ class GP:
             point.shed = shed
 
         return DrainItPointSchema().dump(point)
+
+    def _outlet_geometry(self, point):
+        return self.create_geodata_from_drainitpoints([point], as_dict=False)
 
     def delineation_and_analysis_in_parallel(
         self,
@@ -1726,7 +1659,7 @@ class GP:
             # this lets us keep our Point objects around while feeding
             # the GP tools a native input format.
             # desc_flowdir = Describe(flow_direction_raster)
-            point_geodata = self.create_geodata_from_drainitpoints([point], as_dict=False) #, output_crs_wkid=desc_flowdir.spatialReference.factoryCode)
+            point_geodata = self._outlet_geometry(point)
             # self.msg(point_geodata)
 
             # delineate a catchment/basin/watershed ("shed") and derive 
@@ -1751,12 +1684,21 @@ class GP:
             point.shed = shed
             shed_geodata.append(shed.filepath_vector)
 
-            if clear_memory_workspace:
+            if clear_memory_workspace and self.config.analysis_backend == "esri":
                 Delete('memory')
             
         # merge the sheds into a single layer
         if out_shed_polygons:
-            Merge(shed_geodata, out_shed_polygons)
+            if shed_geodata:
+                Merge(shed_geodata, out_shed_polygons)
+            else:
+                path = Path(out_shed_polygons)
+                CreateFeatureclass_management(str(path.parent), path.name, "POLYGON",
+                                              spatial_reference=Describe(flow_direction_raster).spatialReference)
+                empty = Shed(filepath_vector=out_shed_polygons, avg_rainfall=[
+                    Rainfall(freq=r["freq"], dur="24hr") for r in precip_src_config["rasters"]
+                ])
+                self._write_shed_fields(empty, save_featureset=False)
 
         # return all updated Point objects, which includes nested shed data
         return points

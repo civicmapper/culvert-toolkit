@@ -2,8 +2,8 @@
 """
 
 import json
-from copy import deepcopy
 from pathlib import Path
+from uuid import uuid4
 from dataclasses import asdict, replace, fields
 from typing import Tuple, List
 from tempfile import mkdtemp
@@ -28,7 +28,6 @@ from .models import (
     NaaccCulvert
 )
 from .calculators import runoff, capacity, overflow
-from .settings import USE_ESRI
 from .services.gp import GP
 from .services.noaa import retrieve_noaa_rainfall_rasters, retrieve_noaa_rainfall_pf_est
 from .services.naacc import NaaccEtl
@@ -56,7 +55,7 @@ class WorkflowManager:
     def __init__(
         self,
         config_json_filepath=None,
-        use_esri=USE_ESRI, 
+        use_esri=None,
         use_multiprocessing=False,
         **kwargs
     ):
@@ -69,31 +68,14 @@ class WorkflowManager:
         # if any config files provided, load here. This will replace the
         # config object entirely
         self.config_json_filepath = config_json_filepath
-        self.load_config()
-        # click.echo(self.config)
-        
-        # regardless of what happens above, we have a config object. Now we
-        # use the provided keyword arguments to update it, overriding any that
-        # were provided in the JSON file.
-        # print(kwargs)
-        self.config = replace(self.config, **kwargs)
-        if self.config.precip_src_config is not None:
-            self.config.precip_src_config.require_rasters()
-        # (individual workflows that subclass WorkflowManager handle whether or 
-        # not the needed kwargs are actually present)
-
-        # self.schema = WorkflowConfigSchema().load(**kwargs)
-        # click.echo(self.config)
-        
-        self.using_esri = use_esri
-        self.using_wbt = not use_esri
+        self._backend_override = kwargs.pop("analysis_backend", None)
+        if self._backend_override is None and use_esri is not None:
+            self._backend_override = "esri" if use_esri else "whitebox"
         self.use_multiprocessing = use_multiprocessing
         self.units = pint.UnitRegistry()
-        self.gp = GP(self.config)
+        self.load_config(**kwargs)
 
-        # code.interact(local=locals())
-
-    def load_config(self, config_json_filepath=None):
+    def load_config(self, config_json_filepath=None, **overrides):
         """load a workflow from a JSON file
         
         Note that validation via WorkflowConfigSchema will fail if the JSON has 
@@ -126,12 +108,20 @@ class WorkflowManager:
         # Rainfall Raster Config (nested within the workflow config)
         # print("Workflow Manager: precip_src_config_filepath", self.config.precip_src_config_filepath)
 
+        self.config = replace(self.config, **overrides)
+        if getattr(self, "_backend_override", None) is not None:
+            self.config.analysis_backend = self._backend_override
+
         if self.config.precip_src_config_filepath is not None:
             click.echo("Reading rainfall config from JSON file")
             with open(self.config.precip_src_config_filepath) as fp:
                 rainfall_config_as_dict = json.load(fp)
                 self.config.precip_src_config = RainfallRasterConfigSchema().load(rainfall_config_as_dict)
-                self.config.precip_src_config.require_rasters()
+        if self.config.precip_src_config is not None:
+            self.config.precip_src_config.require_rasters()
+        self.gp = GP(self.config)
+        self.using_esri = self.config.analysis_backend == "esri"
+        self.using_wbt = not self.using_esri
 
         return self        
     
@@ -203,8 +193,6 @@ class NaaccDataIngest(WorkflowManager):
 
     def _run(self):
 
-        # initialize the appropriate GP object with the config variables
-        self.gp = GP(self.config)
         
         self.output_folder, self.output_workspace = self.gp.create_featureclass_parents(self.output_fc)
 
@@ -306,7 +294,6 @@ class NaaccDataSnapping(WorkflowManager):
         """        
 
         super().__init__(**kwargs)
-        self.gp = GP(self.config)
 
         self.output_fc = output_fc
         
@@ -547,19 +534,12 @@ class CulvertCapacity(WorkflowManager):
         """
         # print("CulvertCapacityCore")
 
-        super().__init__(**kwargs)
-        
-        if save_config_json_filepath:
-            self.save_config_json_filepath = save_config_json_filepath
-            self.load_config(config_json_filepath=save_config_json_filepath)
-        else:
-            self.save_config_json_filepath = f'{self.gp._so("drainit_config", suffix="", where="folder")}.json'
-            self.load_config()
-        
-        self.use_multiprocessing = use_multiprocessing
-
-        # initialize the appropriate GP module with the config variables
-        self.gp = GP(self.config) 
+        if save_config_json_filepath and Path(save_config_json_filepath).is_file():
+            kwargs.setdefault("config_json_filepath", save_config_json_filepath)
+        super().__init__(use_multiprocessing=use_multiprocessing, **kwargs)
+        self.save_config_json_filepath = save_config_json_filepath or (
+            str(Path(self.gp.scratch_folder) / f"drainit_config_{uuid4().hex}.json")
+        )
 
         # Field mappings
         # TODO: move to config and/or derive from dataclass metadata
@@ -745,7 +725,7 @@ class CulvertCapacity(WorkflowManager):
             # Calculate overflow (peak flow - crossing capacity)
 
             # use the peak flow from the point with the largest shed (or secondarily, the longest flow length)
-            ref_xing_peakflow_point: DrainItPoint = sorted(crossing_pts, key=lambda pt: (pt.shed.area_sqkm, pt.shed.max_fl))[-1]
+            ref_xing_peakflow_point: DrainItPoint = sorted(crossing_pts, key=lambda pt: (pt.shed.area_sqkm, pt.shed.max_fl or 0))[-1]
 
             # for each point in the crossing
             for each_xing in crossing_pts:
@@ -774,6 +754,18 @@ class CulvertCapacity(WorkflowManager):
 
     def _export_culvert_featureclass(self) -> etl.Table:
 
+        analytic_columns = [f"{frequency}_{field}" for frequency in self.frequency_fields
+                            for field in self.analytics_field_map.values()]
+
+        def flatten_analytics(rows):
+            result = {}
+            for row in rows or ():
+                prefix = f"y{row['frequency']}_"
+                values = {**(row.get("peakflow") or {}), **(row.get("overflow") or {})}
+                for name, field in self.analytics_field_map.items():
+                    result[prefix + field] = values.get(name)
+            return result
+
         # import and unpack the data structure
         t = etl\
             .fromdicts([DrainItPointSchema(partial=True).dump(pt) for pt in self.config.points])\
@@ -783,34 +775,20 @@ class CulvertCapacity(WorkflowManager):
             .unpackdict('capacity', keys=list(self.capacity_field_map.keys()))\
             .unpackdict('shed', keys=list(self.shed_field_map.keys()))\
             .rename(self.shed_field_map)\
-            .unpack('analytics', self.frequency_fields)
+            .convert("analytics", flatten_analytics)\
+            .unpackdict("analytics", keys=analytic_columns)
 
-        # unpack the rainfall frequency-based analytics
-        t2 = deepcopy(t)
-
-        for ff in self.frequency_fields:
-            analytics_table = etl\
-                .cut(t2, ['oid', ff])\
-                .convert(ff, lambda d: dict(**d['overflow'], **d['peakflow']))\
-                .unpackdict(ff, list(self.analytics_field_map.keys()))\
-                .prefixheader(f'{ff}_')\
-                .rename(f'{ff}_oid', 'oid')
-            t2 = etl.join(t2, analytics_table, 'oid')
-            
-        # clean-up fields
-        t3 = etl.cutout(t2, *self.frequency_fields)
-        
         # create a feature class from the table
         self.gp.msg(f"saving output points to {self.config.output_points_filepath}")
         self.gp.create_geodata_from_petl_table(
-            petl_table=t3, 
+            petl_table=t,
             x_column='lng', 
             y_column='lat', 
             output_featureclass=self.config.output_points_filepath,
             crs_wkid=self.config.points_spatial_ref_code
         )
         
-        return t3
+        return t
 
     def run(self):
 

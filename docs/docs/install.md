@@ -51,4 +51,25 @@ When a new release of the toolkit is available, you won't need to create a new d
 
 ## Upgrades to ArcGIS Pro
 
-Since version 3.0, ArcGIS Pro provides [a path for upgrading custom Python environments](https://pro.arcgis.com/en/pro-app/latest/arcpy/get-started/upgrade-an-environment.htm) made with previous versions. Depending on the changes to the Python version, that upgrade may or may not affect the toolbox. 
+Since version 3.0, ArcGIS Pro provides [a path for upgrading custom Python environments](https://pro.arcgis.com/en/pro-app/latest/arcpy/get-started/upgrade-an-environment.htm) made with previous versions. Depending on the changes to the Python version, that upgrade may or may not affect the toolbox.
+
+## Using WhiteboxTools for culvert analysis
+
+Extract the Windows distribution of the standalone WhiteboxTools executable. Version 2.4.0 is used by the integration tests. Set the Windows user environment variable `DRAINIT_WHITEBOX_EXE` to the full path to `whitebox_tools.exe`, or place its directory on `PATH`. Restart Pro so it inherits that setting. The selected Pro Python environment must provide `osgeo.gdal` and NumPy. [WhiteboxTools downloads](https://whiteboxgeo.com/products-wbw.html)
+
+In **NAACC Culvert Capacity**, choose **WhiteboxTools** under **Analysis backend**. Existing models and scripts default to **Spatial Analyst**. Python workflows accept `analysis_backend="whitebox"`, and the saved workflow JSON records the selection. The executable runs locally. The toolbox uses base ArcGIS Pro for feature layers and geodatabase outputs.
+
+Supply a north-up projected Esri D8 direction raster and percent slope. Each outlet uses the cell containing its submitted coordinates. The provider aligns value rasters to that grid with nearest-neighbour sampling for catchment summaries and excludes NoData. An optional flow-length raster supplies the range of distances in each basin. Otherwise Whitebox computes the longest routed distance to the outlet. The resulting shed stores metres, square kilometres, percent slope and rainfall in source units. The per-outlet masks and intermediate rasters are stored under `drainit_wbt_*` in the scratch folder or configured `work_dir`. Keep the masks if the saved workflow needs them.
+
+The existing Python preparation helpers use the same backend selection. For example, inside Pro's Python environment:
+
+```python
+from drainit.models import WorkflowConfig
+from drainit.services.gp import GP
+
+gp = GP(WorkflowConfig(analysis_backend="whitebox"))
+terrain = gp.derive_analysis_rasters_from_dem(dem)
+curve_number = gp.prep_curvenumber_raster(dem, existing_curve_number)
+```
+
+To build curve numbers from source data, use `gp.build_curvenumber_raster(landcover, lookup_csv, soils, reference_raster=dem)`. The lookup uses the existing `utc`, `soil`, and `cn` columns.
