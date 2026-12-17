@@ -4,6 +4,18 @@ NAACC provides a data standard for capturing culvert data. Much of this toolkit 
 
 Follows is a process for getting
 
+## Culvert capacity data model
+
+[Download the three-tab workbook](assets/culvert-data-model.xlsx) or [download the coefficient crosswalk as CSV](assets/culvert-coefficients.csv).
+
+1. **Fields** maps the NAACC subset to the capacity model, including types, required inputs, units and derived fields.
+2. **Domains** lists the labels recognized by the toolkit, not every possible NAACC value. Translate inlet shapes and inlet types before matching. For example, the text `None` becomes `Projecting`; a missing value does not.
+3. **Crosswalk** gives `coefficient_c`, `coefficient_y` and `coefficient_slope` for each combination of `culv_mat`, `in_shape` and `in_type`. Match all three keys exactly, including case. For an unrecognized non-null label, substitute `[unlisted]` for that key only. It is not a wildcard.
+
+For example, `Concrete` + `Round Culvert` + `Projecting` maps to `Concrete` + `Round` + `Projecting`, giving **c = 0.032, Y = 0.69, Ks = −0.5**. The `c_y_rule` column distinguishes assigned values from defaults that generate a comment and initial values retained without a comment.
+
+These files document the default lookup in `NaaccEtl._derive_capacity_parameters`. Editing them does not change the calculator.
+
 ## Initial Download and Clean-Up
 
 Raw data from NAACC comes in the form of an Excel spreadsheet file (`xls`). The sheet includes headers. For it to be readable by the toolkit, we need it to be purely tabular.
