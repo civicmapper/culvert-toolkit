@@ -1,0 +1,253 @@
+culv_mat,in_shape,in_type,coefficient_c,coefficient_y,coefficient_slope,c_y_rule,naacc_py_lines,key_set
+Combination,Arch,Headwall,0.045,0.5,-0.5,Flagged default,405–406,Named
+Combination,Arch,Mitered to Slope,0.045,0.5,0.7,Flagged default,405–406,Named
+Combination,Arch,Projecting,0.045,0.5,-0.5,Flagged default,405–406,Named
+Combination,Arch,Wingwall,0.045,0.5,-0.5,Flagged default,405–406,Named
+Combination,Arch,Wingwall and Headwall,0.045,0.5,-0.5,Flagged default,405–406,Named
+Combination,Box,Headwall,0.038,0.7,-0.5,Flagged default,435–436,Named
+Combination,Box,Mitered to Slope,0.038,0.7,0.7,Flagged default,435–436,Named
+Combination,Box,Projecting,0.038,0.7,-0.5,Flagged default,435–436,Named
+Combination,Box,Wingwall,0.038,0.7,-0.5,Flagged default,435–436,Named
+Combination,Box,Wingwall and Headwall,0.038,0.7,-0.5,Flagged default,435–436,Named
+Combination,Elliptical,Headwall,0.05,0.8,-0.5,Flagged default,456–457,Named
+Combination,Elliptical,Mitered to Slope,0.05,0.8,0.7,Flagged default,456–457,Named
+Combination,Elliptical,Projecting,0.05,0.8,-0.5,Flagged default,456–457,Named
+Combination,Elliptical,Wingwall,0.05,0.8,-0.5,Flagged default,456–457,Named
+Combination,Elliptical,Wingwall and Headwall,0.05,0.8,-0.5,Flagged default,456–457,Named
+Combination,Pipe Arch,Headwall,0.05,0.8,-0.5,Flagged default,456–457,Named
+Combination,Pipe Arch,Mitered to Slope,0.05,0.8,0.7,Flagged default,456–457,Named
+Combination,Pipe Arch,Projecting,0.05,0.8,-0.5,Flagged default,456–457,Named
+Combination,Pipe Arch,Wingwall,0.05,0.8,-0.5,Flagged default,456–457,Named
+Combination,Pipe Arch,Wingwall and Headwall,0.05,0.8,-0.5,Flagged default,456–457,Named
+Combination,Round,Headwall,0.04,0.65,-0.5,Flagged default,484–485,Named
+Combination,Round,Mitered to Slope,0.04,0.65,0.7,Flagged default,484–485,Named
+Combination,Round,Projecting,0.04,0.65,-0.5,Flagged default,484–485,Named
+Combination,Round,Wingwall,0.04,0.65,-0.5,Flagged default,484–485,Named
+Combination,Round,Wingwall and Headwall,0.04,0.65,-0.5,Flagged default,484–485,Named
+Concrete,Arch,Headwall,0.041,0.57,-0.5,Assigned,365–366,Named
+Concrete,Arch,Mitered to Slope,0.04,0.48,0.7,Assigned,368–369,Named
+Concrete,Arch,Projecting,0.041,0.57,-0.5,Assigned,365–366,Named
+Concrete,Arch,Wingwall,0.04,0.62,-0.5,Assigned,371–372,Named
+Concrete,Arch,Wingwall and Headwall,0.04,0.62,-0.5,Assigned,374–375,Named
+Concrete,Box,Headwall,0.0378,0.87,-0.5,Assigned,417–418,Named
+Concrete,Box,Mitered to Slope,0.0378,0.87,0.7,Assigned,417–418,Named
+Concrete,Box,Projecting,0.0378,0.87,-0.5,Assigned,417–418,Named
+Concrete,Box,Wingwall,0.0378,0.87,-0.5,Assigned,417–418,Named
+Concrete,Box,Wingwall and Headwall,0.0378,0.87,-0.5,Assigned,417–418,Named
+Concrete,Elliptical,Headwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Concrete,Elliptical,Mitered to Slope,0.048,0.8,0.7,Assigned,446–447,Named
+Concrete,Elliptical,Projecting,0.048,0.8,-0.5,Assigned,446–447,Named
+Concrete,Elliptical,Wingwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Concrete,Elliptical,Wingwall and Headwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Concrete,Pipe Arch,Headwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Concrete,Pipe Arch,Mitered to Slope,0.048,0.8,0.7,Assigned,446–447,Named
+Concrete,Pipe Arch,Projecting,0.048,0.8,-0.5,Assigned,446–447,Named
+Concrete,Pipe Arch,Wingwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Concrete,Pipe Arch,Wingwall and Headwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Concrete,Round,Headwall,0.029,0.74,-0.5,Assigned,471–472,Named
+Concrete,Round,Mitered to Slope,0.029,0.74,0.7,Assigned,471–472,Named
+Concrete,Round,Projecting,0.032,0.69,-0.5,Assigned,468–469,Named
+Concrete,Round,Wingwall,0.029,0.74,-0.5,Assigned,471–472,Named
+Concrete,Round,Wingwall and Headwall,0.029,0.74,-0.5,Assigned,471–472,Named
+Metal,Arch,Headwall,0.0431,0.61,-0.5,Assigned,397–398,Named
+Metal,Arch,Mitered to Slope,0.054,0.5,0.7,Assigned,385–386,Named
+Metal,Arch,Projecting,0.065,0.12,-0.5,Assigned,388–389,Named
+Metal,Arch,Wingwall,0.0431,0.61,-0.5,Assigned,397–398,Named
+Metal,Arch,Wingwall and Headwall,0.0431,0.61,-0.5,Assigned,397–398,Named
+Metal,Box,Headwall,0.0379,0.69,-0.5,Assigned,421–422,Named
+Metal,Box,Mitered to Slope,0.04,0.65,0.7,Flagged default,428–429,Named
+Metal,Box,Projecting,0.04,0.65,-0.5,Flagged default,428–429,Named
+Metal,Box,Wingwall,0.04,0.62,-0.5,Flagged default,424–425,Named
+Metal,Box,Wingwall and Headwall,0.04,0.65,-0.5,Flagged default,428–429,Named
+Metal,Elliptical,Headwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Metal,Elliptical,Mitered to Slope,0.048,0.8,0.7,Assigned,453–454,Named
+Metal,Elliptical,Projecting,0.06,0.75,-0.5,Assigned,450–451,Named
+Metal,Elliptical,Wingwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Metal,Elliptical,Wingwall and Headwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Metal,Pipe Arch,Headwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Metal,Pipe Arch,Mitered to Slope,0.048,0.8,0.7,Assigned,453–454,Named
+Metal,Pipe Arch,Projecting,0.06,0.75,-0.5,Assigned,450–451,Named
+Metal,Pipe Arch,Wingwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Metal,Pipe Arch,Wingwall and Headwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Metal,Round,Headwall,0.038,0.69,-0.5,Assigned,481–482,Named
+Metal,Round,Mitered to Slope,0.046,0.75,0.7,Assigned,478–479,Named
+Metal,Round,Projecting,0.055,0.54,-0.5,Assigned,475–476,Named
+Metal,Round,Wingwall,0.038,0.69,-0.5,Assigned,481–482,Named
+Metal,Round,Wingwall and Headwall,0.038,0.69,-0.5,Assigned,481–482,Named
+Plastic,Arch,Headwall,0.0431,0.61,-0.5,Assigned,397–398,Named
+Plastic,Arch,Mitered to Slope,0.054,0.5,0.7,Assigned,385–386,Named
+Plastic,Arch,Projecting,0.065,0.12,-0.5,Assigned,388–389,Named
+Plastic,Arch,Wingwall,0.0431,0.61,-0.5,Assigned,397–398,Named
+Plastic,Arch,Wingwall and Headwall,0.0431,0.61,-0.5,Assigned,397–398,Named
+Plastic,Box,Headwall,0.0379,0.69,-0.5,Assigned,421–422,Named
+Plastic,Box,Mitered to Slope,0.04,0.65,0.7,Flagged default,428–429,Named
+Plastic,Box,Projecting,0.04,0.65,-0.5,Flagged default,428–429,Named
+Plastic,Box,Wingwall,0.04,0.62,-0.5,Flagged default,424–425,Named
+Plastic,Box,Wingwall and Headwall,0.04,0.65,-0.5,Flagged default,428–429,Named
+Plastic,Elliptical,Headwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Plastic,Elliptical,Mitered to Slope,0.048,0.8,0.7,Assigned,453–454,Named
+Plastic,Elliptical,Projecting,0.06,0.75,-0.5,Assigned,450–451,Named
+Plastic,Elliptical,Wingwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Plastic,Elliptical,Wingwall and Headwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Plastic,Pipe Arch,Headwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Plastic,Pipe Arch,Mitered to Slope,0.048,0.8,0.7,Assigned,453–454,Named
+Plastic,Pipe Arch,Projecting,0.06,0.75,-0.5,Assigned,450–451,Named
+Plastic,Pipe Arch,Wingwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Plastic,Pipe Arch,Wingwall and Headwall,0.048,0.8,-0.5,Assigned,453–454,Named
+Plastic,Round,Headwall,0.038,0.69,-0.5,Assigned,481–482,Named
+Plastic,Round,Mitered to Slope,0.046,0.75,0.7,Assigned,478–479,Named
+Plastic,Round,Projecting,0.055,0.54,-0.5,Assigned,475–476,Named
+Plastic,Round,Wingwall,0.038,0.69,-0.5,Assigned,481–482,Named
+Plastic,Round,Wingwall and Headwall,0.038,0.69,-0.5,Assigned,481–482,Named
+Stone,Arch,Headwall,0.041,0.57,-0.5,Assigned,365–366,Named
+Stone,Arch,Mitered to Slope,0.04,0.48,0.7,Assigned,368–369,Named
+Stone,Arch,Projecting,0.041,0.57,-0.5,Assigned,365–366,Named
+Stone,Arch,Wingwall,0.04,0.62,-0.5,Assigned,371–372,Named
+Stone,Arch,Wingwall and Headwall,0.04,0.62,-0.5,Assigned,374–375,Named
+Stone,Box,Headwall,0.0378,0.87,-0.5,Assigned,417–418,Named
+Stone,Box,Mitered to Slope,0.0378,0.87,0.7,Assigned,417–418,Named
+Stone,Box,Projecting,0.0378,0.87,-0.5,Assigned,417–418,Named
+Stone,Box,Wingwall,0.0378,0.87,-0.5,Assigned,417–418,Named
+Stone,Box,Wingwall and Headwall,0.0378,0.87,-0.5,Assigned,417–418,Named
+Stone,Elliptical,Headwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Stone,Elliptical,Mitered to Slope,0.048,0.8,0.7,Assigned,446–447,Named
+Stone,Elliptical,Projecting,0.048,0.8,-0.5,Assigned,446–447,Named
+Stone,Elliptical,Wingwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Stone,Elliptical,Wingwall and Headwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Stone,Pipe Arch,Headwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Stone,Pipe Arch,Mitered to Slope,0.048,0.8,0.7,Assigned,446–447,Named
+Stone,Pipe Arch,Projecting,0.048,0.8,-0.5,Assigned,446–447,Named
+Stone,Pipe Arch,Wingwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Stone,Pipe Arch,Wingwall and Headwall,0.048,0.8,-0.5,Assigned,446–447,Named
+Stone,Round,Headwall,0.029,0.74,-0.5,Assigned,471–472,Named
+Stone,Round,Mitered to Slope,0.029,0.74,0.7,Assigned,471–472,Named
+Stone,Round,Projecting,0.032,0.69,-0.5,Assigned,468–469,Named
+Stone,Round,Wingwall,0.029,0.74,-0.5,Assigned,471–472,Named
+Stone,Round,Wingwall and Headwall,0.029,0.74,-0.5,Assigned,471–472,Named
+Wood,Arch,Headwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Arch,Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Named
+Wood,Arch,Projecting,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Arch,Wingwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Arch,Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Box,Headwall,0.038,0.87,-0.5,Assigned,432–433,Named
+Wood,Box,Mitered to Slope,0.038,0.87,0.7,Assigned,432–433,Named
+Wood,Box,Projecting,0.038,0.87,-0.5,Assigned,432–433,Named
+Wood,Box,Wingwall,0.038,0.87,-0.5,Assigned,432–433,Named
+Wood,Box,Wingwall and Headwall,0.038,0.87,-0.5,Assigned,432–433,Named
+Wood,Elliptical,Headwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Elliptical,Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Named
+Wood,Elliptical,Projecting,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Elliptical,Wingwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Elliptical,Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Pipe Arch,Headwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Pipe Arch,Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Named
+Wood,Pipe Arch,Projecting,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Pipe Arch,Wingwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Pipe Arch,Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Round,Headwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Round,Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Named
+Wood,Round,Projecting,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Round,Wingwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Wood,Round,Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Named
+Combination,Arch,[unlisted],0.045,0.5,-0.5,Flagged default,405–406,Fallback
+Combination,Box,[unlisted],0.038,0.7,-0.5,Flagged default,435–436,Fallback
+Combination,Elliptical,[unlisted],0.05,0.8,-0.5,Flagged default,456–457,Fallback
+Combination,Pipe Arch,[unlisted],0.05,0.8,-0.5,Flagged default,456–457,Fallback
+Combination,Round,[unlisted],0.04,0.65,-0.5,Flagged default,484–485,Fallback
+Combination,[unlisted],Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Combination,[unlisted],Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+Combination,[unlisted],Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Combination,[unlisted],Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Combination,[unlisted],Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Combination,[unlisted],[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Concrete,Arch,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Concrete,Box,[unlisted],0.0378,0.87,-0.5,Assigned,417–418,Fallback
+Concrete,Elliptical,[unlisted],0.048,0.8,-0.5,Assigned,446–447,Fallback
+Concrete,Pipe Arch,[unlisted],0.048,0.8,-0.5,Assigned,446–447,Fallback
+Concrete,Round,[unlisted],0.029,0.74,-0.5,Assigned,471–472,Fallback
+Concrete,[unlisted],Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Concrete,[unlisted],Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+Concrete,[unlisted],Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Concrete,[unlisted],Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Concrete,[unlisted],Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Concrete,[unlisted],[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Metal,Arch,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Metal,Box,[unlisted],0.04,0.65,-0.5,Flagged default,428–429,Fallback
+Metal,Elliptical,[unlisted],0.048,0.8,-0.5,Assigned,453–454,Fallback
+Metal,Pipe Arch,[unlisted],0.048,0.8,-0.5,Assigned,453–454,Fallback
+Metal,Round,[unlisted],0.038,0.69,-0.5,Assigned,481–482,Fallback
+Metal,[unlisted],Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Metal,[unlisted],Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+Metal,[unlisted],Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Metal,[unlisted],Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Metal,[unlisted],Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Metal,[unlisted],[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Plastic,Arch,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Plastic,Box,[unlisted],0.04,0.65,-0.5,Flagged default,428–429,Fallback
+Plastic,Elliptical,[unlisted],0.048,0.8,-0.5,Assigned,453–454,Fallback
+Plastic,Pipe Arch,[unlisted],0.048,0.8,-0.5,Assigned,453–454,Fallback
+Plastic,Round,[unlisted],0.038,0.69,-0.5,Assigned,481–482,Fallback
+Plastic,[unlisted],Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Plastic,[unlisted],Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+Plastic,[unlisted],Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Plastic,[unlisted],Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Plastic,[unlisted],Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Plastic,[unlisted],[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Stone,Arch,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Stone,Box,[unlisted],0.0378,0.87,-0.5,Assigned,417–418,Fallback
+Stone,Elliptical,[unlisted],0.048,0.8,-0.5,Assigned,446–447,Fallback
+Stone,Pipe Arch,[unlisted],0.048,0.8,-0.5,Assigned,446–447,Fallback
+Stone,Round,[unlisted],0.029,0.74,-0.5,Assigned,471–472,Fallback
+Stone,[unlisted],Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Stone,[unlisted],Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+Stone,[unlisted],Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Stone,[unlisted],Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Stone,[unlisted],Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Stone,[unlisted],[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Wood,Arch,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Wood,Box,[unlisted],0.038,0.87,-0.5,Assigned,432–433,Fallback
+Wood,Elliptical,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Wood,Pipe Arch,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Wood,Round,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+Wood,[unlisted],Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Wood,[unlisted],Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+Wood,[unlisted],Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Wood,[unlisted],Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Wood,[unlisted],Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+Wood,[unlisted],[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Arch,Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Arch,Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+[unlisted],Arch,Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Arch,Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Arch,Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Arch,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Box,Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Box,Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+[unlisted],Box,Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Box,Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Box,Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Box,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Elliptical,Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Elliptical,Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+[unlisted],Elliptical,Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Elliptical,Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Elliptical,Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Elliptical,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Pipe Arch,Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Pipe Arch,Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+[unlisted],Pipe Arch,Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Pipe Arch,Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Pipe Arch,Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Pipe Arch,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Round,Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Round,Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+[unlisted],Round,Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Round,Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Round,Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],Round,[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],[unlisted],Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],[unlisted],Mitered to Slope,0.04,0.7,0.7,Initial values,307–308,Fallback
+[unlisted],[unlisted],Projecting,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],[unlisted],Wingwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],[unlisted],Wingwall and Headwall,0.04,0.7,-0.5,Initial values,307–308,Fallback
+[unlisted],[unlisted],[unlisted],0.04,0.7,-0.5,Initial values,307–308,Fallback
